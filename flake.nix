@@ -37,76 +37,29 @@
           inherit system;
           overlays = [ ];
         };
+        inherit (pkgs) lib;
 
-        # Shared code lives under ./common: grammar.js helpers (./common/grammar,
-        # ./common/utils.mjs) and C scanners (./common/scanners). Every grammar
-        # reaches them through a checked-in `common` symlink (-> ../common) that
-        # `cp -rL` dereferences into the build source, so the build is
-        # self-contained and local `tree-sitter generate` resolves the same paths.
-        # A grammar that needs a C scanner additionally names it via `scanner`
-        # (e.g. "cabal.c", "ghc-core.c"), materialized as src/scanner.c, the
-        # declarative source of truth for which scanner it uses. stg/cmm/dump need
-        # no scanner (scanner unset).
+        # Copy from ./. so symlinks into ./common resolve.
         buildTreeSitterPkg =
-          {
-            pname,
-            language,
-            scanner ? null,
-          }:
+          pname:
           let
+            config = lib.importJSON ./${pname}/tree-sitter.json;
             composedSrc = pkgs.runCommand "${pname}-src" { } ''
               cp -rL ${./.}/${pname} $out
-              chmod -R +w $out
-              ${pkgs.lib.optionalString (scanner != null) ''
-                cp ${./common/scanners}/${scanner} $out/src/scanner.c
-              ''}
             '';
           in
           pkgs.tree-sitter.buildGrammar {
-            inherit language;
-            version = "0.1.0";
+            language = (lib.head config.grammars).name;
+            inherit (config.metadata) version;
             src = composedSrc;
             generate = true;
           };
 
-        treeSitterCabal = buildTreeSitterPkg {
-          pname = "tree-sitter-cabal";
-          language = "cabal";
-          scanner = "cabal.c";
-        };
-
-        treeSitterCabalProject = buildTreeSitterPkg {
-          pname = "tree-sitter-cabal-project";
-          language = "cabal_project";
-          scanner = "cabal.c";
-        };
-
-        treeSitterGhcCore = buildTreeSitterPkg {
-          pname = "tree-sitter-ghc-core";
-          language = "ghc_core";
-          scanner = "ghc-core.c";
-        };
-
-        treeSitterGhcCoreExplain = buildTreeSitterPkg {
-          pname = "tree-sitter-ghc-core-explain";
-          language = "ghc_core_explain";
-          scanner = "ghc-core-explain.c";
-        };
-
-        treeSitterGhcStg = buildTreeSitterPkg {
-          pname = "tree-sitter-ghc-stg";
-          language = "ghc_stg";
-        };
-
-        treeSitterGhcCmm = buildTreeSitterPkg {
-          pname = "tree-sitter-ghc-cmm";
-          language = "ghc_cmm";
-        };
-
-        treeSitterGhcDump = buildTreeSitterPkg {
-          pname = "tree-sitter-ghc-dump";
-          language = "ghc_dump";
-        };
+        grammarPackages = lib.genAttrs (lib.attrNames (
+          lib.filterAttrs (name: type: type == "directory" && lib.hasPrefix "tree-sitter-" name) (
+            builtins.readDir ./.
+          )
+        )) buildTreeSitterPkg;
 
         # git-hooks.nix wires the generated git hooks into .git/hooks on `nix
         # develop` and `nix flake check` runs them. Entries shell out to the
@@ -170,15 +123,7 @@
         };
       in
       {
-        packages = {
-          tree-sitter-cabal = treeSitterCabal;
-          tree-sitter-cabal-project = treeSitterCabalProject;
-          tree-sitter-ghc-core = treeSitterGhcCore;
-          tree-sitter-ghc-core-explain = treeSitterGhcCoreExplain;
-          tree-sitter-ghc-stg = treeSitterGhcStg;
-          tree-sitter-ghc-cmm = treeSitterGhcCmm;
-          tree-sitter-ghc-dump = treeSitterGhcDump;
-        };
+        packages = grammarPackages;
 
         # `nix flake check` runs the hooks over the tree, failing on a diff or
         # a broken grammar.
@@ -197,7 +142,7 @@
                 valgrind
                 kdePackages.kcachegrind
               ])
-              ++ pkgs.lib.optionals pkgs.stdenv.isLinux [
+              ++ lib.optionals pkgs.stdenv.isLinux [
                 pkgs.perf
                 pkgs.flamegraph
               ]

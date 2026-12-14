@@ -8,7 +8,8 @@
 #
 # Pulls GHC on demand via `nix shell`. Run from a grammar dir after `just build`.
 #
-# Usage: gen-corpus.sh <ghc-core|ghc-stg|ghc-cmm|ghc-dump> [all | <ghc-attr>...]
+# Usage: gen-corpus.sh <ghc-core|ghc-core-explain|ghc-stg|ghc-cmm|ghc-dump>
+#                      [all | <ghc-attr>...]
 #   (no selector)  the default GHC (nixpkgs#ghc), what `just test --fast` uses
 #   all            every version in flake.nix `ghcVersions` (heavy)
 #   <ghc-attr>...  explicit nixpkgs haskell.compiler attrs, e.g. ghc96 ghc98

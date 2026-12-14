@@ -34,7 +34,8 @@ All commands run across every grammar via the top-level justfile.
 | `just clean`       | Remove build artifacts                                       |
 
 Per-grammar commands are available as `just <name>::<cmd>`, where `<name>` is
-one of `cabal`, `cabal-project`, `ghc-core`, `ghc-stg`, `ghc-cmm`, `ghc-dump`.
+one of `cabal`, `cabal-project`, `ghc-core`, `ghc-core-explain`, `ghc-stg`,
+`ghc-cmm`, `ghc-dump`.
 
 ## Testing
 
