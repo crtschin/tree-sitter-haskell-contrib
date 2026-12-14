@@ -28,7 +28,7 @@ All commands run across every grammar via the top-level justfile.
 | `just test`        | Per grammar: query compile, parse-corpus, inline tests, and the GHC dump matrix across every `flake.nix` `ghcVersions` GHC. Runs all suites to completion, then fails if any failed (heavy) |
 | `just test --fast` | Same, but the GHC dump matrix uses only the default nixpkgs GHC (quick) |
 | `just build`       | Generate each parser and build its shared library            |
-| `just check`       | Validate every grammar without building                      |
+| `just check`       | Validate every grammar without building, and check that the committed `src/` files are current |
 | `just fmt`         | Format grammar files and the flake (prettier and nixfmt)     |
 | `just gen-corpus`  | Build and parse the GHC dump-flag matrix as a TAP suite for the default GHC; set `GEN_GHC=all` for every `ghcVersions` GHC (needs a GHC compiler) |
 | `just clean`       | Remove build artifacts                                       |

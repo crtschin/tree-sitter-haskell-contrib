@@ -17,7 +17,7 @@ test: (_il-test "validate-injections")
 
 # Parse every harvested GHC dump stream in $GHC_SRC (any IL banner). This only
 # checks the banner/body split. `validate-injections` checks the dispatch.
-parse-corpus:
+parse-corpus: build
     ../test/runners/parse-corpus.sh {{ slug }} | tapview
 
 # End-to-end injection check: split each harvested dump stream into its

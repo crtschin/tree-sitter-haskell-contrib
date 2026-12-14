@@ -16,5 +16,5 @@ default: test
 test: _cabal-test
 
 # Parse every cabal.project / *.project file across the configured corpora.
-parse-corpus:
+parse-corpus: build
     ../test/runners/parse-corpus.sh {{ slug }} | tapview

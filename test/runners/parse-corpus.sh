@@ -1,23 +1,19 @@
 #!/usr/bin/env bash
-# Parse every file in the named corpus preset with `tree-sitter parse`
-# (using the grammar in the current working directory) and emit TAP 14 on
-# stdout. Exits non-zero if any file fails to parse.
+# Parse a grammar's corpus and emit TAP 14.
 #
-# Usage: parse-corpus.sh <preset>
-#   preset = cabal | cabal-project | ghc-core | ghc-core-explain | ghc-stg | ghc-cmm | ghc-dump
-#
-# Must be invoked from inside the grammar's directory (the one containing
-# tree-sitter.json) so `tree-sitter parse` picks the right parser.
+# Usage: parse-corpus.sh <slug>
 
 set -uo pipefail
 
-preset="${1:-}"
-case "$preset" in
-    cabal|cabal-project|ghc-core|ghc-core-explain|ghc-stg|ghc-cmm|ghc-dump) ;;
-    *) echo "usage: $0 <preset>  (cabal | cabal-project | ghc-core | ghc-core-explain | ghc-stg | ghc-cmm | ghc-dump)" >&2; exit 64 ;;
-esac
-
 dir="$(dirname "$0")"
+preset="${1:-}"
+[[ -n "$preset" && -x "$dir/../files/${preset}-files.sh" ]] || {
+    echo "usage: $0 <slug>  (needs test/files/<slug>-files.sh)" >&2
+    exit 64
+}
+
+repo="$(cd "$dir/../.." && pwd)"
+parser="$repo/tree-sitter-$preset/result/parser"
 source "$dir/../lib/parse-lib.sh"
 mapfile -t files < <("$dir/../files/${preset}-files.sh")
 
@@ -29,9 +25,8 @@ if [[ $n -eq 0 ]]; then
     exit 1
 fi
 
-# cwd auto-detects the parser. A load failure is a Bail out, not a silent all-ok pass.
 declare -A error_for=()
-if ! collect_parse_errors error_for "${files[@]}"; then
+if ! collect_parse_errors error_for --lib-path "$parser" --lang-name "${preset//-/_}" "${files[@]}"; then
     echo "Bail out! tree-sitter could not parse preset $preset (build the grammar first?)"
     exit 1
 fi

@@ -101,22 +101,17 @@ fi
 
 [[ -f "$golden" ]] || { echo "Bail out! no golden at $golden -- run \`just $slug::update-highlights\`"; exit 1; }
 
-golden_block() { # golden_block <relpath>
-    awk -v h="## $1" '
-        $0 == h { on = 1; next }
-        /^## / { on = 0 }
-        on { print }
-    ' "$golden"
-}
+source "$repo/test/lib/golden-lib.sh"
 
+rels=("${samples[@]#"$dir"/}")
 echo "TAP version 14"
-echo "1..${#samples[@]}"
+echo "1..$((${#samples[@]} + 1))"
 exit_code=0
 i=0
 for s in "${samples[@]}"; do
     i=$((i + 1))
     rel="${s#"$dir"/}"
-    if d="$(diff <(golden_block "$rel") <(block_for "$s"))"; then
+    if d="$(diff <(golden_block "$golden" "$rel") <(block_for "$s"))"; then
         echo "ok $i - $rel"
     else
         echo "not ok $i - $rel"
@@ -127,4 +122,14 @@ for s in "${samples[@]}"; do
         exit_code=1
     fi
 done
+i=$((i + 1))
+if orphans="$(orphan_blocks "$golden" "${rels[@]}")" && [[ -z "$orphans" ]]; then
+    echo "ok $i - every golden block has a sample"
+else
+    echo "not ok $i - golden blocks without a sample (missing or uncommitted)"
+    echo "  ---"
+    printf '%s\n' "$orphans" | sed 's/^/  /'
+    echo "  ..."
+    exit_code=1
+fi
 exit "$exit_code"

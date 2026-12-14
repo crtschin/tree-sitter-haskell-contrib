@@ -17,7 +17,7 @@ test: _il-test
 # Parse the committed sample dumps in test/samples (a clean gate, also run by
 # `test`). Unlike the other IL grammars these logs carry no phase banner, so the
 # corpus is committed samples rather than harvested from $GHC_SRC.
-parse-corpus:
+parse-corpus: build
     ../test/runners/parse-corpus.sh {{ slug }} | tapview
 
 # Ephemeral coverage check: generate rule-firings/inlinings dumps with GHC into a

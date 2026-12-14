@@ -16,7 +16,7 @@ test: _il-test
 
 # Parse every harvested single-section STG dump in $GHC_SRC (a clean gate, also
 # run by `test`). Multi-section captures are the container grammar's domain.
-parse-corpus:
+parse-corpus: build
     ../test/runners/parse-corpus.sh {{ slug }} | tapview
 
 # Ephemeral coverage check: generate STG dumps with GHC into a temp dir, parse

@@ -16,7 +16,7 @@ test: _il-test
 
 # Parse every harvested Cmm dump (`Output Cmm` / `Cmm produced by codegen`
 # banner) in $GHC_SRC. A clean gate (0 ERROR/MISSING), also run by `test`.
-parse-corpus:
+parse-corpus: build
     ../test/runners/parse-corpus.sh {{ slug }} | tapview
 
 # Ephemeral coverage check: generate Cmm dumps with GHC into a temp dir, parse

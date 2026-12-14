@@ -9,8 +9,25 @@ build:
     nix build ..#tree-sitter-{{ slug }}
 
 # Check grammar for errors without building a result symlink.
-check:
+check: check-generated
     nix build ..#tree-sitter-{{ slug }} --no-link
+
+# Skips parser.c, whose text varies by tree-sitter version.
+# Fail if the committed src/*.json is stale
+check-generated:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    out="$(mktemp -d)"
+    trap 'rm -rf "$out"' EXIT
+    tree-sitter generate --no-parser --js-runtime native -o "$out" || exit 1
+    rc=0
+    for f in grammar.json node-types.json; do
+        cmp -s "$out/$f" "src/$f" || {
+            echo "{{ slug }}: src/$f is stale, run \`just {{ slug }}::generate\`" >&2
+            rc=1
+        }
+    done
+    exit "$rc"
 
 # Validate every editor query (queries/*/*.scm) compiles against the grammar.
 check-queries: build
