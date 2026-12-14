@@ -8,10 +8,10 @@
 # nothing recognises. Both have bitten here. See Note [Later pattern wins] in
 # tree-sitter-cabal/queries/helix/highlights.scm.
 #
-# `--css-classes` emits capture names as classes, so the golden carries no theme
-# colours. Classes still come from the config theme's keys, and a capture missing
-# there collapses to its nearest ancestor (`keyword.type` -> `keyword`), so the
-# theme is derived from the query files on every run instead of committed.
+# `--style classes` emits capture names as classes, so the golden carries no
+# theme colours. Classes still come from the config theme's keys, and a capture
+# missing there collapses to its nearest ancestor (`keyword.type` -> `keyword`),
+# so the theme is derived from the query files on every run instead of committed.
 #
 # `--update` rewrites the golden. TAP 14 on stdout, one test per sample file. Run
 # from anywhere.
@@ -33,7 +33,7 @@ golden="$dir/test/highlights.golden"
 mapfile -t samples < <(find "$samples_dir" -type f 2>/dev/null | LC_ALL=C sort)
 [[ ${#samples[@]} -gt 0 ]] || { echo "Bail out! no samples in $samples_dir"; exit 1; }
 
-# Keys are every capture name this grammar's queries use, so `--css-classes`
+# Keys are every capture name this grammar's queries use, so `--style classes`
 # reports each capture verbatim. The colours are never read.
 config="$(mktemp -d)/config.json"
 trap 'rm -rf "$(dirname "$config")"' EXIT
@@ -56,7 +56,7 @@ trap 'rm -rf "$(dirname "$config")"' EXIT
 # tag and silently record truncated text. Nothing nests today, but nesting is how one
 # capture spatially overrides another, which is what this gate watches.
 normalize() { # normalize <sample>
-    ( cd "$dir" && tree-sitter highlight --html --css-classes --config-path "$config" "$1" 2>/dev/null ) \
+    ( cd "$dir" && tree-sitter highlight --html --layout line-numbers --style classes --config-path "$config" "$1" 2>/dev/null ) \
         | sed -n '/<table>/,/<\/table>/p' \
         | python3 -c '
 import html, re, sys
