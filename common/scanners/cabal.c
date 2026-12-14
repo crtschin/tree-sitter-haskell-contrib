@@ -109,7 +109,7 @@ static void stats_dump(void) {
 // ABI constraint: both grammars must list all six externals in this exact order.
 // Tree-sitter indexes valid_symbols by declared position, so reordering or removing one
 // shifts the rest and causes out-of-bounds reads here. Both grammars get the array from
-// makeCabalExternals in common/utils.mjs, which is what keeps the order in step.
+// makeCabalExternals in common/grammar/cabal.mjs, which is what keeps the order in step.
 // cabal-project declares _section_name only for that alignment and never references it,
 // so its slot stays unset.
 //

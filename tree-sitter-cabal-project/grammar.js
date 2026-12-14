@@ -14,7 +14,7 @@ import {
   makeQualifiedNameRules,
   makePredicateRules,
   makeValueTokenRules,
-} from "./common/utils.mjs";
+} from "./common/grammar/cabal.mjs";
 
 function indented_block($, item) {
   return optional(seq($._indent, repeat(item), $._dedent));
@@ -87,9 +87,9 @@ export default grammar({
 
     // Enum-ish values, versionish tokens (ghc-9.4), and git refs.
     //
-    // Slashes and glob characters are deliberately NOT included: `path` (shared, in
-    // common/utils.mjs) claims those, so `vendor/*` is one path node rather than an
-    // identifier. Keeping them here made a single `packages:` list emit both kinds.
+    // Excludes slashes and globs: `path` (common/grammar/cabal.mjs) claims them, so
+    // `vendor/*` is one path node. Including them made one `packages:` list emit
+    // both kinds.
     //
     // Second alt: a digit-leading token that contains a letter and no `.` (a git commit
     // SHA / ref in `tag:`), which would otherwise split into `integer` (the leading digits)
@@ -117,10 +117,9 @@ export default grammar({
         $._program_locations_header,
       ),
 
-    // Stanza keywords are case-insensitive: see `ci` in common/utils.mjs. The explicit
-    // precedence puts them above the `_word` token so a header is not read as a field name.
-    // Longest-match still protects longer field names, so the `packages` field is unaffected
-    // by the `package` keyword.
+    // Stanza keywords are case-insensitive (`ci` in common/grammar/cabal.mjs). The
+    // precedence puts them above `_word` so a header isn't read as a field name.
+    // Longest-match still keeps the `packages` field from matching `package`.
     _package_header: ($) =>
       seq(alias($._kw_package, $.keyword), field("name", $.package_name)),
 

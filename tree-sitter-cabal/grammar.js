@@ -8,7 +8,7 @@ import {
   makeQualifiedNameRules,
   makePredicateRules,
   makeValueTokenRules,
-} from "./common/utils.mjs";
+} from "./common/grammar/cabal.mjs";
 
 export default grammar({
   name: "cabal",
